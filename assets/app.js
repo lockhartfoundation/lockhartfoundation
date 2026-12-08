@@ -52,8 +52,8 @@
     opt = opt || {};
     var dims = D.images[key];
     if (!dims) return '';
-    var w = dims[0], h = dims[1], mw = Math.min(w, 960), mh = Math.round(h * mw / w);
-    var set = !INLINE && w > 960 ? ' srcset="' + src(key, 'md') + ' 960w, ' + src(key, 'lg') + ' ' + Math.min(w, 1920) + 'w" sizes="' + (opt.sizes || '100vw') + '"' : '';
+    var w = dims[0], h = dims[1], mw = Math.min(w, 800), mh = Math.round(h * mw / w);
+    var set = !INLINE && dims[2] ? ' srcset="' + src(key, 'md') + ' 800w, ' + src(key, 'lg') + ' ' + Math.min(w, 1600) + 'w" sizes="' + (opt.sizes || '100vw') + '"' : '';
     return '<img src="' + src(key, 'md') + '"' + set + ' alt="' + esc(opt.alt || '') + '" width="' + mw + '" height="' + mh + '"' +
       (opt.eager ? ' fetchpriority="high"' : ' loading="lazy"') + ' decoding="async">';
   }
