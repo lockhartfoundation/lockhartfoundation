@@ -1,0 +1,33 @@
+rules_version = '2';
+
+// Lockhart Foundation — Firestore security rules
+// The website may only ADD a subscriber. Nobody can read, change or delete the
+// list from the website; you manage it in the Firebase console.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /subscribers/{email} {
+      allow create: if
+        // the document ID is the subscriber's email, lower-case
+        request.resource.data.keys().hasOnly(['email', 'createdAt', 'source'])
+        && request.resource.data.email == email
+        && email == email.lower()
+        && email.size() <= 254
+        && email.matches('^[^ @/]+@[^ @/]+[.][^ @/]+$')
+        // timestamp must be "now" (within 10 minutes)
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.createdAt > request.time - duration.value(10, 'm')
+        && request.resource.data.createdAt < request.time + duration.value(10, 'm')
+        // optional: the page they signed up from
+        && (!('source' in request.resource.data)
+            || (request.resource.data.source is string && request.resource.data.source.size() <= 200));
+
+      allow read, update, delete: if false;
+    }
+
+    // everything else is closed
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
